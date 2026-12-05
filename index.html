@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Daily Career Reader</title>
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#1d1b16;--mute:#6b665b;--line:#e3dfd3;--acc:#c2410c;--accink:#fff;--soft:#fdf0e7;--bar:rgba(247,245,240,.92);color-scheme:light;padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17150f;--card:#221f17;--ink:#f2efe6;--mute:#a39e90;--line:#363226;--acc:#f08a4b;--accink:#1d1b16;--soft:#2e2418;--bar:rgba(23,21,15,.92);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17150f;--card:#221f17;--ink:#f2efe6;--mute:#a39e90;--line:#363226;--acc:#f08a4b;--accink:#1d1b16;--soft:#2e2418;--bar:rgba(23,21,15,.92);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+.screen[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label.f{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+textarea,select,input[type=text],input[type=password]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:72px;resize:vertical}
+.hint{color:var(--mute);font-size:.82rem;margin:6px 0 0}
+details{margin:12px 0}
+summary{cursor:pointer;font-weight:600;font-size:.9rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.btn{display:inline-block;font:inherit;font-weight:600;text-decoration:none;text-align:center;cursor:pointer;border:1px solid var(--acc);background:var(--acc);color:var(--accink);border-radius:10px;padding:10px 14px}
+.btn.ghost{background:transparent;color:var(--acc)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.55;cursor:default}
+#status{color:var(--mute);font-size:.9rem;margin:10px 0 0;min-height:1.2em}
+#meta{color:var(--mute);font-size:.85rem;margin:0 0 12px}
+h2{font-size:1.1rem;margin:0 0 4px;line-height:1.4}
+.src{color:var(--mute);font-size:.85rem;margin:0 0 8px}
+.ko{margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{background:var(--soft);border-radius:999px;padding:3px 10px;font-size:.82rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.done{margin-left:auto;font-size:.9rem;display:flex;gap:6px;align-items:center}
+.fields{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{font:inherit;font-size:.92rem;cursor:pointer;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.fchip.on{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+.ai{margin-top:10px}.ai:empty{display:none}.pass p{margin:0 0 10px}
+.guide{font-size:.85rem;color:var(--mute);margin-top:8px}.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:3px 0}.guide a{color:var(--acc);font-weight:600}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar h1{font-size:1.05rem;margin:0;font-weight:700}
+.iconbtn{font:inherit;font-size:1.5rem;line-height:1;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink);cursor:pointer}
+.iconbtn:active,.nav:active{background:var(--soft)}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(80vw,300px);background:var(--card);border-right:1px solid var(--line);transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;z-index:40;padding:calc(env(safe-area-inset-top,0px) + 14px) 10px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column}
+#drawer.on{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
+.brand{font-weight:800;font-size:1.1rem;padding:8px 12px 14px}
+#navlist{display:flex;flex-direction:column;gap:4px}
+.nav{display:block;width:100%;text-align:left;font:inherit;font-size:1rem;padding:13px 12px;border:0;border-radius:12px;background:transparent;color:var(--ink);cursor:pointer}
+.nav.on{background:var(--soft);color:var(--acc);font-weight:700}
+</style>
+<script>try{var t=JSON.parse(localStorage.getItem("dcr:theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<header class="bar">
+  <button class="iconbtn" id="menu" type="button" aria-label="메뉴 열기">☰</button>
+  <h1 id="title">오늘의 기사</h1>
+</header>
+<div id="scrim"></div>
+<nav id="drawer" aria-label="메뉴">
+  <div class="brand">📰 Daily Career Reader</div>
+  <div id="navlist"></div>
+  <button class="nav" id="drawerx" type="button" style="margin-top:auto">닫기</button>
+</nav>
+
+<main>
+<section id="s-home" class="screen">
+  <div class="card">
+    <p class="src" id="sum" style="margin:0 0 10px"></p>
+    <div class="grid" style="margin-top:0">
+      <button class="btn ghost" id="g-career" type="button">🎓 진로 변경</button>
+      <button class="btn ghost" id="g-mode" type="button">🎚️ 추천 방식</button>
+    </div>
+  </div>
+  <p id="meta"></p>
+  <div id="picks"></div>
+  <div class="grid">
+    <button class="btn ghost" id="more" type="button">다른 주제 받기</button>
+    <button class="btn ghost" id="aipass" type="button">✍️ AI가 쓴 지문 받기</button>
+  </div>
+  <div id="aibox" style="margin-top:14px"></div>
+</section>
+
+<section id="s-mode" class="screen" hidden>
+  <div class="card">
+    <h2>영어 수준</h2>
+    <div class="fields" id="levels" style="margin-top:8px"></div>
+    <p class="hint" id="lvdesc"></p>
+  </div>
+  <div class="card">
+    <h2>하루 추천 수</h2>
+    <select id="count" style="margin-top:8px"><option value="1">1개</option><option value="2">2개</option></select>
+    <p class="hint">홈에서 매일 이 개수만큼 기사를 보여줘요.</p>
+  </div>
+  <button class="btn full" id="g-home1" type="button">홈으로</button>
+</section>
+
+<section id="s-career" class="screen" hidden>
+  <div class="card">
+    <h2>관심 진로</h2>
+    <p class="hint">여러 개를 골라도 돼요. 고른 분야의 기사를 번갈아 추천해요.</p>
+    <div class="fields" id="fields" style="margin-top:10px"></div>
+    <p class="hint" id="fcount"></p>
+  </div>
+  <button class="btn full" id="g-home2" type="button">선택 완료 · 홈으로</button>
+</section>
+
+<section id="s-settings" class="screen" hidden>
+  <div class="card">
+    <h2>화면 모드</h2>
+    <div class="fields" id="themes" style="margin-top:8px"></div>
+    <p class="hint">라이트나 다크를 고르거나, 기기 설정을 따라갈 수 있어요.</p>
+  </div>
+  <div class="card">
+    <h2>AI 도우미 (선택)</h2>
+    <p class="hint"><b>API 키가 뭐예요?</b> AI 서비스를 쓰기 위한 비밀번호 같은 긴 글자예요. 무료 서비스는 카드 없이 만들 수 있고, 남에게 보여주지 마세요. AI는 꼭 필요하지 않아요. 키가 없어도 기사는 그대로 볼 수 있고, 있으면 "AI 정리"와 "AI가 쓴 지문"을 쓸 수 있어요. 처음이라면 Gemini나 Groq를 추천해요. 무료 사용량은 서비스 사정으로 바뀔 수 있어요.</p>
+    <label class="f" style="margin-top:12px">AI 제공처</label>
+    <select id="prov"></select>
+    <div id="aiguide" class="guide"></div>
+    <input id="aiurl" type="text" autocomplete="off" placeholder="https://…/v1" style="margin-top:8px">
+    <input id="aikey" type="password" autocomplete="off" placeholder="API 키" style="margin-top:8px">
+    <input id="aimodel" type="text" list="modelist" autocomplete="off" placeholder="모델 이름" style="margin-top:8px">
+    <datalist id="modelist"></datalist>
+    <button class="btn ghost full" id="aitest" type="button" style="margin-top:8px">연결 확인 · 모델 불러오기</button>
+    <p class="hint" id="aistat"></p>
+    <p class="hint">AI는 카드의 "AI 정리"와 "AI가 쓴 지문"에만 쓰고, 버튼을 누를 때만 호출해요. 키는 이 브라우저에만 저장되니, 키가 들어 있는 채로 공개 배포하지 마세요.</p>
+  </div>
+  <div class="card">
+    <h2>기사 서버 (고급)</h2>
+    <p class="hint" id="apistat"></p>
+    <div class="grid">
+      <input id="api" type="text" autocomplete="off" placeholder="https://….workers.dev">
+      <button class="btn full" id="apisave" type="button">저장</button>
+    </div>
+    <p class="hint">기본 서버가 이미 연결돼 있으면 비워 두세요. 직접 만든 서버(worker.js)를 쓸 때만 주소를 넣어요.</p>
+  </div>
+</section>
+</main>
+
+<script>
+const F={
+"국어":{e:"📖",s:[["theconversation.com","The Conversation"],["bbc.com","BBC"]],t:[
+["언어의 변화와 신조어","language change new words slang","slang:속어;neologism:신조어;dialect:방언;evolve:진화하다"],
+["언어학과 뇌","linguistics brain language processing","cognition:인지;syntax:통사론;fluency:유창성;bilingual:이중 언어의"],
+["글쓰기와 설득의 기술","writing rhetoric persuasion","rhetoric:수사학;persuasion:설득;tone:어조;argument:논증"],
+["한국어와 한글의 세계화","Korean language Hangul global popularity","Hangul:한글;vocabulary:어휘;loanword:외래어;linguist:언어학자"]]},
+"수학":{e:"➗",s:[["quantamagazine.org","Quanta Magazine"],["theconversation.com","The Conversation"]],t:[
+["소수와 정수론","prime numbers number theory","prime:소수;conjecture:추측;proof:증명;integer:정수"],
+["확률과 통계","probability statistics paradox","probability:확률;sample:표본;variance:분산;correlation:상관관계"],
+["수학과 AI","mathematics artificial intelligence proof","theorem:정리;algorithm:알고리즘;formal:형식적인;verify:검증하다"],
+["기하와 위상수학","geometry topology new discovery","geometry:기하학;surface:곡면;dimension:차원;symmetry:대칭"]]},
+"물리":{e:"⚛️",s:[["quantamagazine.org","Quanta Magazine"],["phys.org","Phys.org"],["sciencenews.org","Science News"]],t:[
+["양자역학","quantum physics experiment","quantum:양자;particle:입자;entanglement:얽힘;superposition:중첩"],
+["우주와 천체물리","astrophysics black hole universe","galaxy:은하;gravity:중력;telescope:망원경;cosmic:우주의"],
+["핵융합과 에너지","fusion energy physics breakthrough","fusion:핵융합;reactor:반응로;plasma:플라스마;renewable:재생 가능한"],
+["입자물리","particle physics CERN discovery","collider:충돌기;boson:보손;detector:검출기;anomaly:이상 현상"]]},
+"화학":{e:"🧪",s:[["chemistryworld.com","Chemistry World"],["sciencenews.org","Science News"]],t:[
+["신소재","new materials chemistry discovery","compound:화합물;polymer:고분자;catalyst:촉매;synthesis:합성"],
+["배터리 화학","battery chemistry lithium solid-state","electrode:전극;electrolyte:전해질;lithium:리튬;capacity:용량"],
+["친환경 화학","green chemistry sustainability plastics","sustainable:지속 가능한;biodegradable:생분해성의;emission:배출;recycle:재활용하다"],
+["신약과 분자","drug discovery molecule chemistry","molecule:분자;therapeutic:치료의;clinical trial:임상시험;dosage:투여량"]]},
+"생명과학":{e:"🧬",s:[["sciencenews.org","Science News"],["nature.com","Nature"]],t:[
+["유전자 편집","gene editing CRISPR","gene:유전자;genome:게놈;mutation:돌연변이;therapy:치료법"],
+["뇌과학","neuroscience brain research","neuron:뉴런;cognitive:인지의;memory:기억;synapse:시냅스"],
+["미생물과 감염병","microbiome virus infectious disease research","microbe:미생물;pathogen:병원체;vaccine:백신;immune:면역의"],
+["진화와 생태","evolution ecology biodiversity","species:종;habitat:서식지;adapt:적응하다;extinction:멸종"]]},
+"지구과학":{e:"🌋",s:[["sciencenews.org","Science News"],["nasa.gov","NASA"],["nature.com","Nature"]],t:[
+["기후변화","climate change research","emission:배출;warming:온난화;carbon:탄소;mitigate:완화하다"],
+["지진과 화산","earthquake volcano geology","seismic:지진의;magma:마그마;tectonic:지각 변동의;eruption:분출"],
+["해양과 극지","ocean polar ice research","glacier:빙하;current:해류;ice sheet:빙상;sea level:해수면"],
+["행성과 우주탐사","planet space exploration NASA mission","orbit:궤도;probe:탐사선;mission:임무;atmosphere:대기"]]},
+"지리":{e:"🗺️",s:[["nationalgeographic.com","National Geographic"],["bbc.com","BBC"],["theguardian.com","The Guardian"]],t:[
+["도시화와 인구","urbanization population cities","urban:도시의;migration:이주;density:밀도;infrastructure:기반 시설"],
+["지도와 위성 데이터","mapping GIS satellite data geography","satellite:위성;terrain:지형;coordinate:좌표;spatial:공간의"],
+["자원과 지정학","geopolitics resources trade routes","resource:자원;border:국경;strait:해협;supply chain:공급망"],
+["자연재해와 회복력","natural disasters climate resilience","flood:홍수;drought:가뭄;resilience:회복력;vulnerable:취약한"]]},
+"컴퓨터":{e:"💻",s:[["technologyreview.com","MIT Technology Review"],["arstechnica.com","Ars Technica"],["wired.com","WIRED"]],t:[
+["인공지능","artificial intelligence machine learning","model:모델;training:학습;dataset:데이터셋;neural network:신경망"],
+["사이버 보안","cybersecurity data breach encryption","vulnerability:취약점;encryption:암호화;breach:침해;authentication:인증"],
+["소프트웨어 개발","software engineering programming open source","framework:프레임워크;debug:디버그하다;deploy:배포하다;open source:오픈소스"],
+["반도체와 하드웨어","semiconductor chips hardware","chip:칩;processor:프로세서;fabrication:제조;bandwidth:대역폭"]]},
+"영어 문학":{e:"📚",s:[["theguardian.com","The Guardian"],["lithub.com","Literary Hub"],["newyorker.com","The New Yorker"]],t:[
+["소설과 작가","novel author interview fiction","novel:소설;protagonist:주인공;narrative:서사;plot:줄거리"],
+["시와 시인","poetry poet new collection","verse:운문;stanza:연;imagery:이미지;metaphor:은유"],
+["고전의 재해석","classic literature adaptation retelling","classic:고전;adaptation:각색;canon:정전;retelling:재해석"],
+["번역과 세계문학","translation world literature prize","translation:번역;prize:상;literary:문학의;translator:번역가"]]},
+"사회":{e:"👥",s:[["bbc.com","BBC"],["theguardian.com","The Guardian"],["theconversation.com","The Conversation"]],t:[
+["교육과 청소년","education students teenagers research","curriculum:교육과정;adolescent:청소년;inequality:불평등;literacy:문해력"],
+["소셜미디어와 사회","social media society impact","algorithm:알고리즘;misinformation:허위 정보;privacy:사생활;engagement:참여도"],
+["인구와 복지","aging population welfare policy","demographic:인구통계의;pension:연금;welfare:복지;birth rate:출산율"],
+["법과 인권","human rights law justice","legislation:입법;rights:권리;ruling:판결;discrimination:차별"]]},
+"경제":{e:"📈",s:[["reuters.com","Reuters"],["bbc.com","BBC"],["theconversation.com","The Conversation"]],t:[
+["물가와 금리","inflation interest rates economy","inflation:인플레이션;interest rate:금리;central bank:중앙은행;recession:경기 침체"],
+["무역과 공급망","global trade tariffs supply chain","tariff:관세;export:수출;supply chain:공급망;trade deficit:무역 적자"],
+["일자리와 AI","labor market jobs automation AI","labor market:노동 시장;automation:자동화;productivity:생산성;unemployment:실업"],
+["행동경제와 소비","behavioral economics consumer spending","incentive:유인;consumer:소비자;bias:편향;demand:수요"]]},
+"역사":{e:"🏛️",s:[["smithsonianmag.com","Smithsonian"],["bbc.com","BBC"],["historytoday.com","History Today"]],t:[
+["고고학 발굴","archaeology discovery ancient","excavation:발굴;artifact:유물;ancient:고대의;civilization:문명"],
+["근현대사","modern history 20th century research","era:시대;revolution:혁명;archive:기록 보관소;regime:정권"],
+["동아시아 역사","East Asian history Korea China Japan","dynasty:왕조;colonial:식민지의;heritage:유산;diplomacy:외교"],
+["역사 속 과학과 기술","history of science technology invention","invention:발명;innovation:혁신;pioneer:선구자;legacy:유산"]]}
+};
+// ★ 관리자 설정: worker.js를 올린 주소를 여기에 한 번만 넣으면, 모든 사용자가 따로 설정하지 않아도 최신 기사를 받아요.
+const DEFAULT_API="";
+const names=Object.keys(F);
+const LV={
+"초급":{d:"쉬운 영어로 쓴 뉴스(News in Levels 등)예요. 내 분야와 맞는 기사가 적을 수 있어요."},
+"중급":{d:"BBC, The Guardian, Phys.org 같은 일반 독자용 기사예요."},
+"상급":{d:"Quanta, The Atlantic, Aeon 같은 전문·장문 기사예요. 단어 뜻은 눌러서 확인해요."}
+};
+const $=s=>document.querySelector(s);
+const store={
+  get(k,f){try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function A(href,label,cls){const a=el("a",cls,label);a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
+function streak(days){let n=0,d=new Date();if(!days.has(ds(d)))d.setDate(d.getDate()-1);while(days.has(ds(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+let sel=store.get("dcr:fields",[]).filter(f=>F[f]);
+let count=+store.get("dcr:count",2)||2;
+let level=store.get("dcr:level","중급");if(!LV[level])level="중급";
+
+function ago(iso){const d=iso&&new Date(iso);if(!d||isNaN(d))return "";const h=Math.round((Date.now()-d)/36e5);return h<1?"방금 전":h<24?h+"시간 전":Math.round(h/24)+"일 전"}
+// 서버에서 받은 최신 기사 중, 예전에 보여준 적 없는 기사만 (오늘 보여준 건 오늘 계속 유지)
+function livePool(f,level,day){
+  const L=store.get("dcr:live",null);if(!L||!L.data||!L.data.items||day-L.day>3)return null;
+  const it=L.data.items,seen=store.get("dcr:seen",{}),fresh=x=>seen[x.u]===undefined||seen[x.u]===day;
+  const near=level==="중급"?["상급"]:level==="상급"?["중급"]:[];
+  const tries=[[f,level,""],...near.map(l=>[f,l,l+" 수준 기사 (이 수준 기사가 적어요)"]),["*",level,"이 분야 기사가 적어 일반 기사를 보여드려요"]];
+  for(const g of [tries.slice(0,-1),tries.slice(-1)])for(const onlyNew of [true,false])for(const [k,l,note] of g){
+    let arr=(it[k]||{})[l]||[];if(onlyNew)arr=arr.filter(fresh);
+    if(arr.length)return [l,arr,note];
+  }
+  return null;
+}
+function emptyCard(f){
+  const c=el("article","card"),L=store.get("dcr:live",null);
+  c.append(el("p","src",F[f].e+" "+f),el("h2","","오늘 보여드릴 기사를 아직 못 불러왔어요"),
+    el("p","ko",!apiBase()?"기사 서버가 아직 설정되지 않았어요. (관리자: index.html 맨 위 DEFAULT_API에 서버 주소를 넣어 주세요.)":L&&L.data?"이 분야의 최근 기사를 아직 찾지 못했어요. 내일 다시 확인해 보세요.":"기사 서버에 연결하지 못했어요. 잠시 뒤에 다시 열어 보세요."));
+  return c;
+}
+function saveSeen(seen,day){Object.keys(seen).forEach(u=>{if(seen[u]<day-30)delete seen[u]});store.set("dcr:seen",seen)}
+// 기사 제목과 겹치는 단어가 가장 많은 주제 번호 (없으면 -1)
+function guessTopic(f,title){
+  const w=title.toLowerCase().match(/[a-z]{4,}/g)||[];let best=-1,bs=0;
+  F[f].t.forEach((tp,i)=>{const q=tp[1].toLowerCase().split(" ").filter(y=>y.length>=4);
+    const s=w.filter(x=>q.some(y=>x.startsWith(y.slice(0,5))||y.startsWith(x.slice(0,5)))).length;if(s>bs){bs=s;best=i}});
+  return best;
+}
+const apiBase=()=>(store.get("dcr:api","")||DEFAULT_API||"").trim();
+async function loadLive(force){
+  const base=apiBase(),st=$("#apistat");
+  if(!base){st.textContent="기사 서버가 아직 설정되지 않았어요.";render();return}
+  const L=store.get("dcr:live",null);
+  if(!force&&L&&L.base===base&&L.data&&Date.now()-(L.at||0)<216e5){st.textContent="기사 서버 연결됨 (오늘 갱신)";return}
+  st.textContent="최신 기사를 불러오는 중…";
+  try{
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
+    const r=await fetch(base,{signal:ctl.signal});clearTimeout(tm);
+    const data=await r.json();
+    if(!r.ok||!data||!data.items)throw 0;
+    store.set("dcr:live",{day:dayNum(),at:Date.now(),base,data});
+    st.textContent="기사 서버 연결됨 · "+Object.keys(data.items).filter(k=>k!=="*").length+"개 분야";
+  }catch(e){st.textContent="기사 서버에 연결하지 못했어요."}
+  render();
+}
+
+function drawLevels(){
+  const box=$("#levels");box.textContent="";
+  Object.keys(LV).forEach(l=>{
+    const b=el("button","fchip"+(l===level?" on":""),l);b.type="button";
+    b.onclick=()=>{level=l;store.set("dcr:level",l);drawLevels();render()};
+    box.append(b);
+  });
+  $("#lvdesc").textContent=LV[level].d;
+}
+
+function drawChips(){
+  const box=$("#fields");box.textContent="";
+  names.forEach(f=>{
+    const b=el("button","fchip"+(sel.includes(f)?" on":""),F[f].e+" "+f);b.type="button";
+    b.onclick=()=>{sel=sel.includes(f)?sel.filter(x=>x!==f):names.filter(x=>x===f||sel.includes(x));store.set("dcr:fields",sel);drawChips();$("#fcount").textContent=sel.length?"선택한 진로 "+sel.length+"개":"하나 이상 골라 주세요.";render()};
+    box.append(b);
+  });
+}
+
+function render(){
+  if(screen!=="home")return;
+  const day=dayNum(),o=store.get("dcr:off",{}),off=o.d===day?o.n:0;
+  const done=store.get("dcr:done",{});
+  const days=new Set(Object.keys(done).map(k=>k.split("|")[0]));
+  const st=streak(days);
+  $("#meta").textContent=[st?"🔥 "+st+"일 연속":"",days.size?"✅ 총 "+days.size+"일 읽음":""].filter(Boolean).join(" · ");
+  $("#more").disabled=!sel.length;
+  $("#sum").textContent=sel.length?"🎓 "+sel.join(" · ")+" · "+level+" · 하루 "+count+"개":"아직 진로를 고르지 않았어요";
+  const box=$("#picks");box.textContent="";
+  if(!sel.length){const c=el("article","card");c.append(el("h2","","관심 진로를 먼저 골라 주세요"),el("p","ko","진로를 고르면 그 분야의 최신 영어 기사를 매일 추천해 드려요."));const b=el("button","btn full","진로 고르러 가기");b.type="button";b.onclick=()=>go("career");c.append(b);box.append(c);return}
+  const seen=store.get("dcr:seen",{});
+  for(let j=0;j<count;j++){
+    const t=(day+off)*count+j,f=sel[t%sel.length],data=F[f],ti=Math.floor(t/sel.length)%data.t.length;
+    const lp=livePool(f,level,day);
+    if(!lp){box.append(emptyCard(f));continue}
+    const it=lp[1][(off*count+j)%lp[1].length];seen[it.u]=day;
+    const art=[guessTopic(f,it.t),it.t,it.u],label=it.s+(ago(it.d)?" · "+ago(it.d):"")+(lp[2]?" · "+lp[2]:"");
+    const tp=art[0]>=0?data.t[art[0]]:null,b1=A(art[2],"📖 기사 읽기","btn");
+    const c=el("article","card");
+    c.append(el("p","src",data.e+" "+f+(tp?" · "+tp[0]:"")),el("h2","",art[1]),el("p","src",label));
+    if(tp){const v=el("div","chips");
+    tp[2].split(";").forEach(w=>{const p=w.split(":"),full=p[0]+" — "+p[1];
+      if(level==="상급"){const s=el("button","chip",p[0]);s.type="button";s.style.cssText="border:0;font:inherit;font-size:.82rem;color:inherit;cursor:pointer";
+        s.onclick=()=>{s.textContent=s.textContent===p[0]?full:p[0]};v.append(s)}
+      else v.append(el("span","chip",full))});
+    c.append(v)}
+    const row=el("div","row");
+    const k=ds(new Date())+"|"+f+"|"+art[1];
+    const lab=el("label","done");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!done[k];
+    cb.onchange=()=>{const d=store.get("dcr:done",{});if(cb.checked)d[k]=1;else delete d[k];store.set("dcr:done",d);render()};
+    lab.append(cb,document.createTextNode("읽었어요"));
+    const out=el("div","ai"),ab=el("button","btn ghost","🤖 AI 정리");ab.type="button";ab.onclick=()=>aiSummary(f,art,lp[0],label,out,ab);
+    row.append(b1,ab,lab);
+    c.append(row,out);box.append(c);aiCached(art[2],out);
+  }
+  saveSeen(seen,day);
+}
+
+$("#count").value=String(count);
+$("#count").addEventListener("change",()=>{count=+$("#count").value||2;store.set("dcr:count",count);render()});
+$("#more").addEventListener("click",()=>{const day=dayNum(),o=store.get("dcr:off",{});store.set("dcr:off",{d:day,n:(o.d===day?o.n:0)+1});render()});
+// ===== AI 도우미: OpenAI 호환 방식이면 어느 제공처든 쓸 수 있어요 (Anthropic은 전용 방식) =====
+const PROV={
+"gemini":{n:"Google Gemini · 무료 구간",u:"https://generativelanguage.googleapis.com/v1beta/openai",m:"gemini-2.5-flash",t:"추천 · 카드 등록 없이 무료로 시작할 수 있어요.",l:"https://aistudio.google.com/apikey",
+ s:["위 링크를 눌러 구글 계정으로 로그인해요.","‘Create API key’(API 키 만들기)를 눌러요.","나온 긴 글자(키)를 복사해서 아래 ‘API 키’ 칸에 붙여넣어요.","‘연결 확인 · 모델 불러오기’를 눌러요. ‘연결됐어요’가 뜨면 끝이에요."]},
+"groq":{n:"Groq · 무료 구간",u:"https://api.groq.com/openai/v1",m:"llama-3.3-70b-versatile",t:"추천 · 카드 등록 없이 무료로 시작할 수 있고 빨라요.",l:"https://console.groq.com/keys",
+ s:["위 링크에서 가입·로그인해요 (구글 계정으로 가능해요).","‘Create API Key’를 누르고 이름은 아무거나 적어요.","키는 만든 직후 한 번만 보여요. 바로 복사해서 아래 ‘API 키’ 칸에 붙여넣어요.","‘연결 확인 · 모델 불러오기’를 눌러요."]},
+"openrouter":{n:"OpenRouter · 무료 모델",u:"https://openrouter.ai/api/v1",m:"",t:"여러 회사의 무료 모델을 키 하나로 써볼 수 있어요.",l:"https://openrouter.ai/keys",
+ s:["위 링크에서 가입·로그인해요.","‘Create Key’를 눌러 키를 만들고 복사해요.","아래 ‘API 키’ 칸에 붙여넣고 ‘연결 확인 · 모델 불러오기’를 눌러요.","무료 모델(이름이 :free로 끝나요)만 목록에 나와요. 하나를 골라 주세요."]},
+"cerebras":{n:"Cerebras · 무료 구간",u:"https://api.cerebras.ai/v1",m:"",t:"무료 구간이 있어요.",l:"https://cloud.cerebras.ai",
+ s:["위 링크에서 가입·로그인해요.","API Keys 메뉴에서 키를 만들고 복사해요.","아래 ‘API 키’ 칸에 붙여넣고 ‘연결 확인 · 모델 불러오기’를 눌러요."]},
+"mistral":{n:"Mistral · 무료 구간",u:"https://api.mistral.ai/v1",m:"",t:"무료 요금제가 있어요.",l:"https://console.mistral.ai",
+ s:["위 링크에서 가입·로그인하고 무료 요금제를 골라요.","API Keys 메뉴에서 키를 만들고 복사해요.","아래 ‘API 키’ 칸에 붙여넣고 ‘연결 확인 · 모델 불러오기’를 눌러요."]},
+"ollama":{n:"Ollama · 내 컴퓨터 (완전 무료)",u:"http://localhost:11434/v1",m:"",nokey:1,t:"내 컴퓨터에서 직접 돌려서 완전히 무료예요. 조금 어려워요.",l:"https://ollama.com/download",
+ s:["위 링크에서 Ollama를 내 컴퓨터에 설치해요.","터미널에 ollama pull llama3.2 를 입력해 모델을 하나 받아요.","키는 필요 없어요. ‘연결 확인 · 모델 불러오기’를 눌러요.","연결이 안 되면 Ollama를 켜기 전에 환경변수 OLLAMA_ORIGINS=* 를 설정해 주세요."]},
+"custom":{n:"직접 입력 (OpenAI 호환 주소)",u:"",m:"",t:"위에 없는 서비스를 쓰고 싶을 때만 써요.",l:"",
+ s:["서비스 설명서에서 ‘OpenAI 호환’ 주소(…/v1로 끝나요)를 찾아요.","주소, 키, 모델 이름을 아래 칸에 넣어요.","‘연결 확인 · 모델 불러오기’를 눌러요."]},
+"openai":{n:"OpenAI · 유료",u:"https://api.openai.com/v1",m:"gpt-4o-mini",t:"유료예요. 쓴 만큼 요금이 나가요.",l:"https://platform.openai.com/api-keys",
+ s:["결제 수단이 등록된 계정으로 로그인해요.","‘Create new secret key’로 키를 만들고 복사해요.","아래 ‘API 키’ 칸에 붙여넣고 ‘연결 확인 · 모델 불러오기’를 눌러요."]},
+"anthropic":{n:"Anthropic Claude · 유료",u:"https://api.anthropic.com",m:"claude-haiku-5-5",native:1,t:"유료예요. 쓴 만큼 요금이 나가요.",l:"https://console.anthropic.com/settings/keys",
+ s:["결제 수단이 등록된 계정으로 로그인해요.","‘Create Key’로 키를 만들고 복사해요.","아래 ‘API 키’ 칸에 붙여넣고 ‘연결 확인 · 모델 불러오기’를 눌러요."]}
+};
+const PREF=[/llama-3\.3-70b/,/flash-lite/,/gemini.*flash/,/:free$/,/mistral-small/,/./];
+const LVT={"초급":"CEFR A2","중급":"CEFR B1-B2","상급":"CEFR C1"},WORDS={"초급":"120-170","중급":"250-330","상급":"400-500"};
+const aiCur=()=>Object.assign({prov:"gemini",key:"",model:"",url:""},store.get("dcr:ai",{}));
+const aiBase=a=>(a.prov==="custom"?a.url:PROV[a.prov].u).replace(/\/+$/,"");
+const aiReady=a=>{const p=PROV[a.prov];return !!(aiBase(a)&&(a.key||p.nokey)&&(a.model||p.m))};
+function aiHead(a,p){const h={"content-type":"application/json"};if(p.native){h["x-api-key"]=a.key;h["anthropic-version"]="2023-06-01";h["anthropic-dangerous-direct-browser-access"]="true"}else if(a.key)h.authorization="Bearer "+a.key;return h}
+async function aiChat(prompt){
+  const a=aiCur(),p=PROV[a.prov];if(!aiReady(a))throw new Error("NOAI");
+  const model=a.model||p.m,ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
+  try{
+    const msg=[{role:"user",content:prompt}];
+    const r=await fetch(aiBase(a)+(p.native?"/v1/messages":"/chat/completions"),{method:"POST",signal:ctl.signal,headers:aiHead(a,p),
+      body:JSON.stringify(p.native?{model,max_tokens:1500,messages:msg}:{model,messages:msg})});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();
+    return p.native?d.content.filter(b=>b.type==="text").map(b=>b.text).join(""):d.choices[0].message.content;
+  }finally{clearTimeout(tm)}
+}
+async function aiModels(){
+  const a=aiCur(),p=PROV[a.prov];if(!aiBase(a)||(!a.key&&!p.nokey))throw new Error("NOAI");
+  const r=await fetch(aiBase(a)+(p.native?"/v1/models":"/models"),{headers:aiHead(a,p)});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const d=await r.json();
+  let ids=(d.data||d.models||[]).map(m=>String(m.id||m.name||"").replace(/^models\//,"")).filter(Boolean).filter(x=>!/embed|whisper|tts|dall|moderation|guard|rerank|image|audio|transcri/i.test(x));
+  if(a.prov==="openrouter"){const f=ids.filter(x=>x.endsWith(":free"));if(f.length)ids=f}
+  return ids.sort();
+}
+function jparse(t){const s=t.indexOf("{"),e=t.lastIndexOf("}");if(s<0||e<s)throw new Error("JSON");try{return JSON.parse(t.slice(s,e+1))}catch(x){throw new Error("JSON")}}
+function aiErr(e){const m=(e&&e.message)||"";return m==="NOAI"?"설정에서 AI 제공처와 키를 먼저 넣어 주세요.":/^HTTP 40[13]/.test(m)?"키가 맞지 않아요. 설정을 확인해 주세요.":m.startsWith("HTTP 429")?"무료 사용량을 다 썼어요. 잠시 뒤에 다시 시도해 주세요.":m==="JSON"?"AI 답변을 읽지 못했어요. 한 번 더 눌러 주세요.":"AI에 연결하지 못했어요. 제공처·키·모델 이름을 확인해 주세요."}
+function showAi(out,d){
+  out.textContent="";
+  if(d.gist)out.append(el("p","ko",d.gist));
+  if(d.vocab&&d.vocab.length){const v=el("div","chips");d.vocab.forEach(w=>v.append(el("span","chip",w.en+" — "+w.ko)));out.append(v)}
+  if(d.tip)out.append(el("p","src","💡 "+d.tip));
+  (d.questions||[]).forEach(q=>out.append(el("p","src","❓ "+q)));
+}
+function aiCached(u,out){const c=store.get("dcr:aic",{});if(c[u])showAi(out,c[u])}
+async function aiSummary(f,art,lv,label,out,btn){
+  btn.disabled=true;out.textContent="AI가 정리하는 중…";
+  try{
+    const d=jparse(await aiChat(`You are an English tutor for a Korean student interested in the field "${f}". Reader level: ${lv} (${LVT[lv]}).
+The ONLY thing you know about the article is its headline and source, so never claim to have read it.
+Headline: "${art[1]}"
+Source: ${label}
+Answer in Korean (keep English terms in English). Return JSON only, with 5 vocab items:
+{"gist":"한 문장: 제목으로 추정한 내용 (추정이라고 밝힐 것)","vocab":[{"en":"word likely to appear, suited to the level","ko":"뜻"}],"tip":"읽을 때 볼 점 한 문장","questions":["English comprehension question 1","English comprehension question 2"]}`));
+    const c=store.get("dcr:aic",{});c[art[2]]=d;const ks=Object.keys(c);if(ks.length>60)delete c[ks[0]];store.set("dcr:aic",c);showAi(out,d);
+  }catch(e){out.textContent=aiErr(e)}
+  btn.disabled=false;
+}
+async function aiPassage(){
+  const box=$("#aibox"),btn=$("#aipass");box.textContent="";
+  if(!sel.length){box.append(el("p","hint","먼저 진로를 골라 주세요. (메뉴 › 진로 변경)"));return}
+  const day=dayNum(),o=store.get("dcr:pn",{}),pn=o.d===day?o.n:0;store.set("dcr:pn",{d:day,n:pn+1});
+  const f=sel[(day+pn)%sel.length],tp=F[f].t[Math.floor((day+pn)/sel.length)%F[f].t.length];
+  btn.disabled=true;box.append(el("p","hint","AI가 지문을 쓰는 중…"));
+  try{
+    const d=jparse(await aiChat(`Write an ORIGINAL English reading passage for a Korean learner interested in "${f}".
+Topic: ${tp[0]} (keywords: ${tp[1]}). Reader level: ${level} (${LVT[level]}), about ${WORDS[level]} words, clear magazine style, with a short title.
+Do not invent statistics, quotes, named studies or news events; stick to well-established facts.
+Return JSON only: {"title":"","body":"paragraphs separated by a blank line","glossary":[{"en":"","ko":"한국어 뜻"}],"questions":["3 comprehension questions in English"]} with 6-8 glossary items.`));
+    box.textContent="";
+    const c=el("article","card pass");
+    c.append(el("p","src","✍️ AI가 쓴 지문 · "+F[f].e+" "+f+" · 실제 기사가 아니에요"),el("h2","",d.title||tp[0]));
+    String(d.body||"").split(/\n\s*\n/).forEach(p=>c.append(el("p","",p)));
+    const v=el("div","chips");(d.glossary||[]).forEach(w=>v.append(el("span","chip",w.en+" — "+w.ko)));c.append(v);
+    (d.questions||[]).forEach(q=>c.append(el("p","src","❓ "+q)));
+    box.append(c);
+  }catch(e){box.textContent="";box.append(el("p","hint",aiErr(e)))}
+  btn.disabled=false;
+}
+function aiSaveForm(){const a={prov:$("#prov").value,key:$("#aikey").value.trim(),model:$("#aimodel").value.trim(),url:$("#aiurl").value.trim()};store.set("dcr:ai",a);return a}
+function aiDraw(){
+  const a=aiCur(),p=PROV[a.prov],ps=$("#prov");
+  if(!ps.options||!ps.options.length)Object.keys(PROV).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=PROV[k].n;ps.append(o)});
+  ps.value=a.prov;$("#aikey").value=a.key;$("#aiurl").value=a.url;$("#aimodel").value=a.model;$("#aimodel").placeholder=p.m||"모델 이름 (아래 버튼으로 불러오기)";
+  $("#aiurl").style.display=a.prov==="custom"?"":"none";$("#aikey").style.display=p.nokey?"none":"";const g=$("#aiguide");g.textContent="";
+  g.append(el("p","",p.t));if(p.l)g.append(A(p.l,"🔑 키 만드는 곳 열기 ↗",""));
+  const ol=el("ol");p.s.forEach(x=>ol.append(el("li","",x)));g.append(ol);
+}
+$("#prov").addEventListener("change",()=>{const a=aiSaveForm();a.model="";store.set("dcr:ai",a);$("#modelist").textContent="";$("#aistat").textContent="";aiDraw()});
+["#aikey","#aiurl","#aimodel"].forEach(id=>$(id).addEventListener("change",aiSaveForm));
+$("#aitest").addEventListener("click",async()=>{
+  const a=aiSaveForm(),st=$("#aistat");st.textContent="연결 확인 중…";
+  try{
+    const ids=await aiModels(),dl=$("#modelist");dl.textContent="";
+    ids.forEach(i=>{const o=document.createElement("option");o.value=i;dl.append(o)});
+    if(!a.model&&ids.length){for(const re of PREF){const m=ids.find(x=>re.test(x));if(m){a.model=m;break}}store.set("dcr:ai",a);$("#aimodel").value=a.model}
+    st.textContent="연결됐어요 · 모델 "+ids.length+"개 · 사용할 모델: "+(a.model||"직접 입력")+" (바꾸려면 모델 칸을 눌러 고르세요)";
+  }catch(e){st.textContent=aiErr(e)}
+});
+$("#aipass").addEventListener("click",aiPassage);
+
+// ===== 화면 이동 · 화면 모드 =====
+const SCREENS={home:["🏠","홈","오늘의 기사"],mode:["🎚️","추천 방식","추천 방식"],career:["🎓","진로 변경","진로 변경"],settings:["⚙️","설정","설정"]};
+let screen="home";
+const hs=()=>typeof location!=="undefined"?String(location.hash||"").replace(/^#/,""):"";
+function menu(open){$("#drawer").className=open?"on":"";$("#scrim").className=open?"on":"";$("#menu").setAttribute("aria-expanded",open?"true":"false")}
+function drawNav(){
+  const box=$("#navlist");box.textContent="";
+  Object.keys(SCREENS).forEach(k=>{const b=el("button","nav"+(k===screen?" on":""),SCREENS[k][0]+"  "+SCREENS[k][1]);b.type="button";b.onclick=()=>go(k);box.append(b)});
+}
+function go(name,push){
+  if(!SCREENS[name])name="home";screen=name;
+  Object.keys(SCREENS).forEach(k=>{$("#s-"+k).hidden=k!==name});
+  $("#title").textContent=SCREENS[name][2];drawNav();menu(false);
+  if(typeof window!=="undefined"&&window.scrollTo)window.scrollTo(0,0);
+  if(push!==false&&typeof location!=="undefined"&&hs()!==name)location.hash=name;
+  render();
+}
+const THEMES=[["system","🖥️ 기기 설정"],["light","☀️ 라이트"],["dark","🌙 다크"]];
+function applyTheme(){const t=store.get("dcr:theme","system"),r=document.documentElement;if(t==="light"||t==="dark")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme")}
+function drawThemes(){
+  const box=$("#themes"),cur=store.get("dcr:theme","system");box.textContent="";
+  THEMES.forEach(([k,n])=>{const b=el("button","fchip"+(k===cur?" on":""),n);b.type="button";b.onclick=()=>{store.set("dcr:theme",k);applyTheme();drawThemes()};box.append(b)});
+}
+[["#g-career","career"],["#g-mode","mode"],["#g-home1","home"],["#g-home2","home"]].forEach(([id,n])=>$(id).addEventListener("click",()=>go(n)));
+$("#menu").addEventListener("click",()=>menu(true));$("#scrim").addEventListener("click",()=>menu(false));$("#drawerx").addEventListener("click",()=>menu(false));
+if(document.addEventListener)document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
+if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener("hashchange",()=>go(hs(),false));
+
+$("#api").value=store.get("dcr:api","");
+$("#apisave").addEventListener("click",()=>{store.set("dcr:api",$("#api").value.trim());store.set("dcr:live",null);loadLive(true)});
+applyTheme();drawThemes();aiDraw();drawLevels();drawChips();$("#fcount").textContent=sel.length?"선택한 진로 "+sel.length+"개":"하나 이상 골라 주세요.";go(hs(),false);loadLive();
+</script>
+</body>
+</html>
