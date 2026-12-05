@@ -77,14 +77,16 @@ h2{font-size:1.1rem;margin:0 0 4px;line-height:1.4}
   </div>
   <p id="meta"></p>
   <div id="picks"></div>
-  <div class="grid">
-    <button class="btn ghost" id="more" type="button">다른 주제 받기</button>
-    <button class="btn ghost" id="aipass" type="button">✍️ AI가 쓴 지문 받기</button>
-  </div>
-  <div id="aibox" style="margin-top:14px"></div>
+  <button class="btn ghost full" id="more" type="button">다른 주제 받기</button>
 </section>
 
 <section id="s-mode" class="screen" hidden>
+  <div class="card">
+    <h2>추천 방식</h2>
+    <div class="fields" id="recs" style="margin-top:8px"></div>
+    <p class="hint" id="recdesc"></p>
+    <button class="btn ghost full" id="g-ai" type="button" style="margin-top:8px" hidden>AI 설정하러 가기</button>
+  </div>
   <div class="card">
     <h2>영어 수준</h2>
     <div class="fields" id="levels" style="margin-top:8px"></div>
@@ -115,8 +117,9 @@ h2{font-size:1.1rem;margin:0 0 4px;line-height:1.4}
     <p class="hint">라이트나 다크를 고르거나, 기기 설정을 따라갈 수 있어요.</p>
   </div>
   <div class="card">
-    <h2>AI 도우미 (선택)</h2>
-    <p class="hint"><b>API 키가 뭐예요?</b> AI 서비스를 쓰기 위한 비밀번호 같은 긴 글자예요. 무료 서비스는 카드 없이 만들 수 있고, 남에게 보여주지 마세요. AI는 꼭 필요하지 않아요. 키가 없어도 기사는 그대로 볼 수 있고, 있으면 "AI 정리"와 "AI가 쓴 지문"을 쓸 수 있어요. 처음이라면 Gemini나 Groq를 추천해요. 무료 사용량은 서비스 사정으로 바뀔 수 있어요.</p>
+    <h2>AI 추천 (선택)</h2>
+    <p class="hint"><b>AI는 뭘 하나요?</b> AI는 기사를 쓰지 않아요. 서버가 모은 실제 기사 중에서 내 영어 수준과 진로에 맞는 기사를 골라 주고, 추천 이유와 핵심 단어를 알려줘요. 쓰려면 메뉴의 "추천 방식"에서 "AI 추천"을 켜세요.</p>
+    <p class="hint"><b>API 키가 뭐예요?</b> AI 서비스를 쓰기 위한 비밀번호 같은 긴 글자예요. 무료 서비스는 카드 없이 만들 수 있고, 남에게 보여주지 마세요. AI는 꼭 필요하지 않아요. 키가 없어도 기사는 그대로 볼 수 있어요. 처음이라면 Gemini나 Groq를 추천해요. 무료 사용량은 서비스 사정으로 바뀔 수 있어요.</p>
     <label class="f" style="margin-top:12px">AI 제공처</label>
     <select id="prov"></select>
     <div id="aiguide" class="guide"></div>
@@ -126,16 +129,17 @@ h2{font-size:1.1rem;margin:0 0 4px;line-height:1.4}
     <datalist id="modelist"></datalist>
     <button class="btn ghost full" id="aitest" type="button" style="margin-top:8px">연결 확인 · 모델 불러오기</button>
     <p class="hint" id="aistat"></p>
-    <p class="hint">AI는 카드의 "AI 정리"와 "AI가 쓴 지문"에만 쓰고, 버튼을 누를 때만 호출해요. 키는 이 브라우저에만 저장되니, 키가 들어 있는 채로 공개 배포하지 마세요.</p>
+    <p class="hint">AI는 하루에 한 번만(주제를 바꿀 때만 다시) 불러서 무료 사용량을 아껴요. 키는 이 브라우저에만 저장되니, 키가 들어 있는 채로 공개 배포하지 마세요.</p>
   </div>
   <div class="card">
     <h2>기사 서버 (고급)</h2>
+    <p class="hint"><b>기사 서버가 뭐예요?</b> 이 앱은 브라우저 안에서만 돌아서, BBC나 Quanta 같은 사이트의 기사 목록을 직접 가져올 수 없어요(브라우저 보안 규칙). 그래서 기사 목록을 대신 모아서 앱에 전해 주는 작은 프로그램(worker.js)이 필요해요. Cloudflare Workers에 올리면 무료로 쓸 수 있어요.</p>
     <p class="hint" id="apistat"></p>
     <div class="grid">
       <input id="api" type="text" autocomplete="off" placeholder="https://….workers.dev">
-      <button class="btn full" id="apisave" type="button">저장</button>
+      <button class="btn full" id="apisave" type="button">저장 · 연결 확인</button>
     </div>
-    <p class="hint">기본 서버가 이미 연결돼 있으면 비워 두세요. 직접 만든 서버(worker.js)를 쓸 때만 주소를 넣어요.</p>
+    <p class="hint"><b>주소가 맞는지 확인하는 법:</b> 붙여넣기 전에 그 주소를 새 탭에서 열어 보세요. {"updated":"…","items":{… 처럼 글자가 쭉 나오면 정상이에요. "Hello World"가 나오면 worker.js를 아직 붙여넣지 않은 거예요. 기본 서버가 이미 연결돼 있으면 이 칸은 비워 두세요.</p>
   </div>
 </section>
 </main>
@@ -254,20 +258,29 @@ function guessTopic(f,title){
   return best;
 }
 const apiBase=()=>(store.get("dcr:api","")||DEFAULT_API||"").trim();
+function apiClean(v){v=(v||"").trim();if(!v)return "";if(!/^https?:\/\//i.test(v))v="https://"+v;try{const u=new URL(v);return u.origin+(u.pathname==="/"?"":u.pathname.replace(/\/+$/,""))}catch(e){return v}}
+async function apiDiag(base){
+  let u;try{u=new URL(base)}catch(e){return {msg:"주소 형식이 올바르지 않아요. 배포 후 나온 https://○○○.workers.dev 주소를 그대로 붙여넣어 주세요."}}
+  if(/(^|\.)cloudflare\.com$/.test(u.hostname))return {msg:"Cloudflare 관리 화면 주소예요. Worker를 배포한 뒤 나온 ○○○.workers.dev 주소를 넣어야 해요."};
+  let r,text;
+  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);r=await fetch(base,{signal:ctl.signal});clearTimeout(tm);text=await r.text()}
+  catch(e){return {msg:"서버에 닿지 못했어요. ① 주소 철자 ② 인터넷 연결 ③ 이 파일을 Claude 미리보기가 아니라 크롬 같은 일반 브라우저에서 열었는지 확인해 주세요."}}
+  if(!r.ok)return {msg:"서버가 오류("+r.status+")를 돌려줬어요. "+(r.status===404?"주소 철자를 확인해 주세요.":"Cloudflare의 Worker 화면(Logs)에서 오류를 볼 수 있어요. 무료 요금제의 실행 시간 제한(오류 1102)일 수도 있어요.")};
+  let data;try{data=JSON.parse(text)}catch(e){return {msg:"서버는 열렸지만 기사 데이터가 아니라 다른 글("+text.replace(/\s+/g," ").slice(0,30)+"…)이 나왔어요. Worker에 worker.js 코드를 붙여넣고 Deploy까지 했는지 확인해 주세요. 처음 만들 때 들어 있는 Hello World 코드가 남아 있을 수 있어요."}}
+  if(!data||!data.items)return {msg:"서버 응답에 기사 목록이 없어요. 주소 끝의 ?debug=1 같은 부분을 지우고 다시 넣어 주세요."};
+  const n=Object.keys(data.items).filter(k=>k!=="*").reduce((a,k)=>a+Object.values(data.items[k]).reduce((b,x)=>b+x.length,0),0);
+  if(!n)return {msg:"서버는 연결됐지만 기사를 한 건도 못 모았어요. 주소 끝에 ?debug=1 을 붙여 열면 매체별 결과를 볼 수 있어요.",data};
+  return {ok:true,data,msg:"기사 서버 연결됨 · 기사 "+n+"개"};
+}
 async function loadLive(force){
   const base=apiBase(),st=$("#apistat");
   if(!base){st.textContent="기사 서버가 아직 설정되지 않았어요.";render();return}
   const L=store.get("dcr:live",null);
   if(!force&&L&&L.base===base&&L.data&&Date.now()-(L.at||0)<216e5){st.textContent="기사 서버 연결됨 (오늘 갱신)";return}
   st.textContent="최신 기사를 불러오는 중…";
-  try{
-    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
-    const r=await fetch(base,{signal:ctl.signal});clearTimeout(tm);
-    const data=await r.json();
-    if(!r.ok||!data||!data.items)throw 0;
-    store.set("dcr:live",{day:dayNum(),at:Date.now(),base,data});
-    st.textContent="기사 서버 연결됨 · "+Object.keys(data.items).filter(k=>k!=="*").length+"개 분야";
-  }catch(e){st.textContent="기사 서버에 연결하지 못했어요."}
+  const d=await apiDiag(base);
+  if(d.ok)store.set("dcr:live",{day:dayNum(),at:Date.now(),base,data:d.data});
+  st.textContent=d.msg;
   render();
 }
 
@@ -290,6 +303,7 @@ function drawChips(){
   });
 }
 
+function infoCard(t){const c=el("article","card");c.append(el("p","ko",t));return c}
 function render(){
   if(screen!=="home")return;
   const day=dayNum(),o=store.get("dcr:off",{}),off=o.d===day?o.n:0;
@@ -298,33 +312,44 @@ function render(){
   const st=streak(days);
   $("#meta").textContent=[st?"🔥 "+st+"일 연속":"",days.size?"✅ 총 "+days.size+"일 읽음":""].filter(Boolean).join(" · ");
   $("#more").disabled=!sel.length;
-  $("#sum").textContent=sel.length?"🎓 "+sel.join(" · ")+" · "+level+" · 하루 "+count+"개":"아직 진로를 고르지 않았어요";
+  $("#sum").textContent=sel.length?"🎓 "+sel.join(" · ")+" · "+level+" · 하루 "+count+"개"+(aiOn()?" · 🤖 AI 추천":""):"아직 진로를 고르지 않았어요";
   const box=$("#picks");box.textContent="";
   if(!sel.length){const c=el("article","card");c.append(el("h2","","관심 진로를 먼저 골라 주세요"),el("p","ko","진로를 고르면 그 분야의 최신 영어 기사를 매일 추천해 드려요."));const b=el("button","btn full","진로 고르러 가기");b.type="button";b.onclick=()=>go("career");c.append(b);box.append(c);return}
   const seen=store.get("dcr:seen",{});
-  for(let j=0;j<count;j++){
-    const t=(day+off)*count+j,f=sel[t%sel.length],data=F[f],ti=Math.floor(t/sel.length)%data.t.length;
-    const lp=livePool(f,level,day);
-    if(!lp){box.append(emptyCard(f));continue}
-    const it=lp[1][(off*count+j)%lp[1].length];seen[it.u]=day;
-    const art=[guessTopic(f,it.t),it.t,it.u],label=it.s+(ago(it.d)?" · "+ago(it.d):"")+(lp[2]?" · "+lp[2]:"");
-    const tp=art[0]>=0?data.t[art[0]]:null,b1=A(art[2],"📖 기사 읽기","btn");
+  let entries=null,note="";
+  if(aiOn()){
+    const a=aiCur(),key=[day,off,sel.join(","),level,count,a.prov,a.model].join("|"),c=store.get("dcr:aipick",null);
+    if(c&&c.key===key)entries=c.picks;
+    else if(aiRec.key===key&&aiRec.busy){box.append(infoCard("🤖 AI가 오늘의 기사를 고르는 중이에요…"));return}
+    else if(aiRec.key===key&&aiRec.fail)note="AI를 쓰지 못해 기본 방식으로 보여드려요. "+aiRec.fail;
+    else if(aiCandidates(day).length>=count){startAiRec(key,day);box.append(infoCard("🤖 AI가 오늘의 기사를 고르는 중이에요…"));return}
+  }
+  if(!entries){entries=[];for(let j=0;j<count;j++){
+    const t=(day+off)*count+j,f=sel[t%sel.length],lp=livePool(f,level,day);
+    if(!lp){entries.push({f});continue}
+    entries.push({f,lv:lp[0],note:lp[2],it:lp[1][(off*count+j)%lp[1].length]});
+  }}
+  if(note)box.append(el("p","hint",note));
+  for(const e of entries){
+    if(!e.it){box.append(emptyCard(e.f));continue}
+    const f=e.f,data=F[f],it=e.it;seen[it.u]=day;
+    const ti=guessTopic(f,it.t),tp=ti>=0?data.t[ti]:null,label=it.s+(ago(it.d)?" · "+ago(it.d):"")+(e.note?" · "+e.note:"");
     const c=el("article","card");
-    c.append(el("p","src",data.e+" "+f+(tp?" · "+tp[0]:"")),el("h2","",art[1]),el("p","src",label));
-    if(tp){const v=el("div","chips");
-    tp[2].split(";").forEach(w=>{const p=w.split(":"),full=p[0]+" — "+p[1];
-      if(level==="상급"){const s=el("button","chip",p[0]);s.type="button";s.style.cssText="border:0;font:inherit;font-size:.82rem;color:inherit;cursor:pointer";
-        s.onclick=()=>{s.textContent=s.textContent===p[0]?full:p[0]};v.append(s)}
-      else v.append(el("span","chip",full))});
-    c.append(v)}
-    const row=el("div","row");
-    const k=ds(new Date())+"|"+f+"|"+art[1];
+    c.append(el("p","src",data.e+" "+f+(tp?" · "+tp[0]:"")),el("h2","",it.t),el("p","src",label));
+    if(e.reason)c.append(el("p","ko","🤖 "+e.reason));
+    const words=e.vocab&&e.vocab.length?e.vocab.map(w=>[w.en,w.ko]):tp?tp[2].split(";").map(w=>w.split(":")):[];
+    if(words.length){const v=el("div","chips");
+      words.forEach(p=>{const full=p[0]+" — "+p[1];
+        if(level==="상급"){const s=el("button","chip",p[0]);s.type="button";s.style.cssText="border:0;font:inherit;font-size:.82rem;color:inherit;cursor:pointer";
+          s.onclick=()=>{s.textContent=s.textContent===p[0]?full:p[0]};v.append(s)}
+        else v.append(el("span","chip",full))});
+      c.append(v)}
+    const row=el("div","row"),k=ds(new Date())+"|"+f+"|"+it.t;
     const lab=el("label","done");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!done[k];
     cb.onchange=()=>{const d=store.get("dcr:done",{});if(cb.checked)d[k]=1;else delete d[k];store.set("dcr:done",d);render()};
     lab.append(cb,document.createTextNode("읽었어요"));
-    const out=el("div","ai"),ab=el("button","btn ghost","🤖 AI 정리");ab.type="button";ab.onclick=()=>aiSummary(f,art,lp[0],label,out,ab);
-    row.append(b1,ab,lab);
-    c.append(row,out);box.append(c);aiCached(art[2],out);
+    row.append(A(it.u,"📖 기사 읽기","btn"),lab);
+    c.append(row);box.append(c);
   }
   saveSeen(seen,day);
 }
@@ -354,7 +379,7 @@ const PROV={
  s:["결제 수단이 등록된 계정으로 로그인해요.","‘Create Key’로 키를 만들고 복사해요.","아래 ‘API 키’ 칸에 붙여넣고 ‘연결 확인 · 모델 불러오기’를 눌러요."]}
 };
 const PREF=[/llama-3\.3-70b/,/flash-lite/,/gemini.*flash/,/:free$/,/mistral-small/,/./];
-const LVT={"초급":"CEFR A2","중급":"CEFR B1-B2","상급":"CEFR C1"},WORDS={"초급":"120-170","중급":"250-330","상급":"400-500"};
+const LVT={"초급":"CEFR A2","중급":"CEFR B1-B2","상급":"CEFR C1"};
 const aiCur=()=>Object.assign({prov:"gemini",key:"",model:"",url:""},store.get("dcr:ai",{}));
 const aiBase=a=>(a.prov==="custom"?a.url:PROV[a.prov].u).replace(/\/+$/,"");
 const aiReady=a=>{const p=PROV[a.prov];return !!(aiBase(a)&&(a.key||p.nokey)&&(a.model||p.m))};
@@ -382,49 +407,7 @@ async function aiModels(){
 }
 function jparse(t){const s=t.indexOf("{"),e=t.lastIndexOf("}");if(s<0||e<s)throw new Error("JSON");try{return JSON.parse(t.slice(s,e+1))}catch(x){throw new Error("JSON")}}
 function aiErr(e){const m=(e&&e.message)||"";return m==="NOAI"?"설정에서 AI 제공처와 키를 먼저 넣어 주세요.":/^HTTP 40[13]/.test(m)?"키가 맞지 않아요. 설정을 확인해 주세요.":m.startsWith("HTTP 429")?"무료 사용량을 다 썼어요. 잠시 뒤에 다시 시도해 주세요.":m==="JSON"?"AI 답변을 읽지 못했어요. 한 번 더 눌러 주세요.":"AI에 연결하지 못했어요. 제공처·키·모델 이름을 확인해 주세요."}
-function showAi(out,d){
-  out.textContent="";
-  if(d.gist)out.append(el("p","ko",d.gist));
-  if(d.vocab&&d.vocab.length){const v=el("div","chips");d.vocab.forEach(w=>v.append(el("span","chip",w.en+" — "+w.ko)));out.append(v)}
-  if(d.tip)out.append(el("p","src","💡 "+d.tip));
-  (d.questions||[]).forEach(q=>out.append(el("p","src","❓ "+q)));
-}
-function aiCached(u,out){const c=store.get("dcr:aic",{});if(c[u])showAi(out,c[u])}
-async function aiSummary(f,art,lv,label,out,btn){
-  btn.disabled=true;out.textContent="AI가 정리하는 중…";
-  try{
-    const d=jparse(await aiChat(`You are an English tutor for a Korean student interested in the field "${f}". Reader level: ${lv} (${LVT[lv]}).
-The ONLY thing you know about the article is its headline and source, so never claim to have read it.
-Headline: "${art[1]}"
-Source: ${label}
-Answer in Korean (keep English terms in English). Return JSON only, with 5 vocab items:
-{"gist":"한 문장: 제목으로 추정한 내용 (추정이라고 밝힐 것)","vocab":[{"en":"word likely to appear, suited to the level","ko":"뜻"}],"tip":"읽을 때 볼 점 한 문장","questions":["English comprehension question 1","English comprehension question 2"]}`));
-    const c=store.get("dcr:aic",{});c[art[2]]=d;const ks=Object.keys(c);if(ks.length>60)delete c[ks[0]];store.set("dcr:aic",c);showAi(out,d);
-  }catch(e){out.textContent=aiErr(e)}
-  btn.disabled=false;
-}
-async function aiPassage(){
-  const box=$("#aibox"),btn=$("#aipass");box.textContent="";
-  if(!sel.length){box.append(el("p","hint","먼저 진로를 골라 주세요. (메뉴 › 진로 변경)"));return}
-  const day=dayNum(),o=store.get("dcr:pn",{}),pn=o.d===day?o.n:0;store.set("dcr:pn",{d:day,n:pn+1});
-  const f=sel[(day+pn)%sel.length],tp=F[f].t[Math.floor((day+pn)/sel.length)%F[f].t.length];
-  btn.disabled=true;box.append(el("p","hint","AI가 지문을 쓰는 중…"));
-  try{
-    const d=jparse(await aiChat(`Write an ORIGINAL English reading passage for a Korean learner interested in "${f}".
-Topic: ${tp[0]} (keywords: ${tp[1]}). Reader level: ${level} (${LVT[level]}), about ${WORDS[level]} words, clear magazine style, with a short title.
-Do not invent statistics, quotes, named studies or news events; stick to well-established facts.
-Return JSON only: {"title":"","body":"paragraphs separated by a blank line","glossary":[{"en":"","ko":"한국어 뜻"}],"questions":["3 comprehension questions in English"]} with 6-8 glossary items.`));
-    box.textContent="";
-    const c=el("article","card pass");
-    c.append(el("p","src","✍️ AI가 쓴 지문 · "+F[f].e+" "+f+" · 실제 기사가 아니에요"),el("h2","",d.title||tp[0]));
-    String(d.body||"").split(/\n\s*\n/).forEach(p=>c.append(el("p","",p)));
-    const v=el("div","chips");(d.glossary||[]).forEach(w=>v.append(el("span","chip",w.en+" — "+w.ko)));c.append(v);
-    (d.questions||[]).forEach(q=>c.append(el("p","src","❓ "+q)));
-    box.append(c);
-  }catch(e){box.textContent="";box.append(el("p","hint",aiErr(e)))}
-  btn.disabled=false;
-}
-function aiSaveForm(){const a={prov:$("#prov").value,key:$("#aikey").value.trim(),model:$("#aimodel").value.trim(),url:$("#aiurl").value.trim()};store.set("dcr:ai",a);return a}
+function aiSaveForm(){const a={prov:$("#prov").value,key:$("#aikey").value.trim(),model:$("#aimodel").value.trim(),url:$("#aiurl").value.trim()};store.set("dcr:ai",a);aiRec={key:"",busy:false,fail:""};return a}
 function aiDraw(){
   const a=aiCur(),p=PROV[a.prov],ps=$("#prov");
   if(!ps.options||!ps.options.length)Object.keys(PROV).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=PROV[k].n;ps.append(o)});
@@ -444,7 +427,6 @@ $("#aitest").addEventListener("click",async()=>{
     st.textContent="연결됐어요 · 모델 "+ids.length+"개 · 사용할 모델: "+(a.model||"직접 입력")+" (바꾸려면 모델 칸을 눌러 고르세요)";
   }catch(e){st.textContent=aiErr(e)}
 });
-$("#aipass").addEventListener("click",aiPassage);
 
 // ===== 화면 이동 · 화면 모드 =====
 const SCREENS={home:["🏠","홈","오늘의 기사"],mode:["🎚️","추천 방식","추천 방식"],career:["🎓","진로 변경","진로 변경"],settings:["⚙️","설정","설정"]};
@@ -461,6 +443,7 @@ function go(name,push){
   $("#title").textContent=SCREENS[name][2];drawNav();menu(false);
   if(typeof window!=="undefined"&&window.scrollTo)window.scrollTo(0,0);
   if(push!==false&&typeof location!=="undefined"&&hs()!==name)location.hash=name;
+  if(name==="mode")drawRecs();
   render();
 }
 const THEMES=[["system","🖥️ 기기 설정"],["light","☀️ 라이트"],["dark","🌙 다크"]];
@@ -469,14 +452,57 @@ function drawThemes(){
   const box=$("#themes"),cur=store.get("dcr:theme","system");box.textContent="";
   THEMES.forEach(([k,n])=>{const b=el("button","fchip"+(k===cur?" on":""),n);b.type="button";b.onclick=()=>{store.set("dcr:theme",k);applyTheme();drawThemes()};box.append(b)});
 }
-[["#g-career","career"],["#g-mode","mode"],["#g-home1","home"],["#g-home2","home"]].forEach(([id,n])=>$(id).addEventListener("click",()=>go(n)));
+[["#g-career","career"],["#g-mode","mode"],["#g-home1","home"],["#g-home2","home"],["#g-ai","settings"]].forEach(([id,n])=>$(id).addEventListener("click",()=>go(n)));
 $("#menu").addEventListener("click",()=>menu(true));$("#scrim").addEventListener("click",()=>menu(false));$("#drawerx").addEventListener("click",()=>menu(false));
 if(document.addEventListener)document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
 if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener("hashchange",()=>go(hs(),false));
 
+// ===== AI 추천: 서버가 모은 실제 기사 중에서 AI가 골라 줘요 (AI는 기사를 쓰지 않아요) =====
+let aiRec={key:"",busy:false,fail:""};
+const aiOn=()=>store.get("dcr:rec","basic")==="ai"&&aiReady(aiCur());
+function aiCandidates(day){
+  const L=store.get("dcr:live",null);if(!L||!L.data||!L.data.items||day-L.day>3)return [];
+  const it=L.data.items,seen=store.get("dcr:seen",{}),out=[],used=new Set();
+  const near=level==="중급"?["상급"]:level==="상급"?["중급"]:[];
+  sel.forEach(f=>{
+    let n=0;
+    for(const [l,note] of [[level,""],...near.map(x=>[x,x+" 수준 기사"])])for(const x of ((it[f]||{})[l])||[]){
+      if(n>=6)break;
+      if(used.has(x.u)||(seen[x.u]!==undefined&&seen[x.u]!==day))continue;
+      used.add(x.u);out.push({f,lv:l,note,it:x});n++;
+    }
+  });
+  return out;
+}
+async function startAiRec(key,day){
+  aiRec={key,busy:true,fail:""};
+  try{
+    const cands=aiCandidates(day);if(cands.length<count)throw new Error("FEW");
+    const list=cands.map((c,i)=>`${i+1}. [${c.f}] ${c.it.t} — ${c.it.s}, ${ago(c.it.d)||"recent"} (${c.lv})`).join("\n");
+    const d=jparse(await aiChat(`You recommend English articles to a Korean student.
+Reader level: ${level} (${LVT[level]}). Fields of interest: ${sel.join(", ")}.
+Pick exactly ${count} articles from the numbered candidates below that best fit the reader's level and fields. Prefer recent articles and, when possible, different fields. Use only the numbers given; never invent articles or links.
+Candidates:
+${list}
+Answer in Korean. Return JSON only: {"picks":[{"n":1,"reason":"한 문장: 이 기사를 추천하는 이유 (제목만 보고 판단한 것이므로 읽었다고 말하지 말 것)","vocab":[{"en":"word likely in the article","ko":"뜻"}]}]} with 3 vocab items per pick.`));
+    const picks=[],used=new Set();
+    (d.picks||[]).forEach(p=>{const i=Number(p.n)-1,c=cands[i];if(c&&!used.has(i)&&picks.length<count){used.add(i);picks.push({f:c.f,lv:c.lv,note:c.note,it:c.it,reason:String(p.reason||""),vocab:Array.isArray(p.vocab)?p.vocab.slice(0,4):[]})}});
+    cands.forEach((c,i)=>{if(picks.length<count&&!used.has(i)){used.add(i);picks.push({f:c.f,lv:c.lv,note:c.note,it:c.it})}});
+    store.set("dcr:aipick",{key,picks});aiRec={key,busy:false,fail:""};
+  }catch(e){aiRec={key,busy:false,fail:e&&e.message==="FEW"?"추천할 기사가 아직 부족해요.":aiErr(e)}}
+  render();
+}
+function drawRecs(){
+  const cur=store.get("dcr:rec","basic"),box=$("#recs");box.textContent="";
+  [["basic","🔁 기본"],["ai","🤖 AI 추천"]].forEach(([k,n])=>{const b=el("button","fchip"+(k===cur?" on":""),n);b.type="button";b.onclick=()=>{store.set("dcr:rec",k);drawRecs()};box.append(b)});
+  const ready=aiReady(aiCur());
+  $("#recdesc").textContent=cur==="ai"?(ready?"서버가 모은 실제 기사 중에서 내 영어 수준과 진로에 맞는 기사를 AI가 골라 주고, 이유도 알려줘요. AI는 기사를 쓰지 않아요.":"AI 추천을 쓰려면 설정에서 AI 제공처와 키를 먼저 넣어야 해요. 그동안은 기본 방식으로 보여줘요."):"서버가 모은 최신 기사를 내 수준과 진로에 맞춰 번갈아 추천해요.";
+  $("#g-ai").hidden=!(cur==="ai"&&!ready);
+}
+
 $("#api").value=store.get("dcr:api","");
-$("#apisave").addEventListener("click",()=>{store.set("dcr:api",$("#api").value.trim());store.set("dcr:live",null);loadLive(true)});
-applyTheme();drawThemes();aiDraw();drawLevels();drawChips();$("#fcount").textContent=sel.length?"선택한 진로 "+sel.length+"개":"하나 이상 골라 주세요.";go(hs(),false);loadLive();
+$("#apisave").addEventListener("click",()=>{const v=apiClean($("#api").value);$("#api").value=v;store.set("dcr:api",v);store.set("dcr:live",null);store.set("dcr:aipick",null);loadLive(true)});
+applyTheme();drawThemes();aiDraw();drawRecs();drawLevels();drawChips();$("#fcount").textContent=sel.length?"선택한 진로 "+sel.length+"개":"하나 이상 골라 주세요.";go(hs(),false);loadLive();
 </script>
 </body>
 </html>
